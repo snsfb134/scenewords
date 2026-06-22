@@ -1,0 +1,16 @@
+[
+  {
+    "id": "jerry",
+    "name": "학습자",
+    "email": "jerry@scenewords.test",
+    "password": "jerry1234",
+    "role": "admin"
+  },
+  {
+    "id": "kelly",
+    "name": "테스터",
+    "email": "kelly@scenewords.test",
+    "password": "kelly1234",
+    "role": "tester"
+  }
+]

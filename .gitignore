@@ -1,0 +1,16 @@
+.env
+.env.local
+.env.development
+.next
+node_modules
+prisma/dev.db
+data/local-progress.json
+.DS_Store
+.idea/
+.playwright-cli/
+.yarn/
+output/
+screenshots/
+test-results/
+tsconfig.tsbuildinfo
+mockup.html

@@ -1,0 +1,36 @@
+{
+  "courseSlug": "example-course",
+  "courseTitle": "Example Course",
+  "visibility": "private",
+  "lessons": [
+    {
+      "lessonSlug": "example-lesson",
+      "lessonTitle": "Example Lesson",
+      "sourceType": "youtube_script",
+      "sourceUrl": "",
+      "visibility": "private",
+      "topic": "example topic",
+      "wordItems": [],
+      "chunkItems": [],
+      "patternItems": [],
+      "contextCards": [],
+      "recommendedGrouping": {
+        "word": {
+          "strategy": "flexible_sets",
+          "recommendedGroupSize": 10
+        },
+        "chunk": {
+          "strategy": "flexible_sets",
+          "recommendedGroupSize": 8
+        },
+        "pattern": {
+          "strategy": "single_set",
+          "recommendedGroupSize": 4
+        },
+        "context": {
+          "strategy": "lesson_pack"
+        }
+      }
+    }
+  ]
+}

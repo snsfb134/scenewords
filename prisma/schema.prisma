@@ -1,0 +1,521 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  user
+  tester
+}
+
+enum ContentType {
+  movie
+  youtube
+  interview
+  daily
+  custom
+}
+
+enum ContentVisibility {
+  public
+  private
+  demo
+  archived
+}
+
+enum LearningMode {
+  word
+  chunk
+  pattern
+  context
+  review
+}
+
+enum VocabularyItemType {
+  word
+  phrase
+  phrasal_verb
+  idiom
+}
+
+enum LearningItemType {
+  word
+  chunk
+  phrase
+  phrasal_verb
+  idiom
+  pattern
+  context_card
+}
+
+enum ProgressStatus {
+  new
+  learning
+  review_due
+  mastered
+}
+
+enum ReviewStatus {
+  pending
+  approved
+  excluded
+  source_review_required
+}
+
+enum ContentRevisionStatus {
+  draft
+  in_review
+  approved
+  published
+  retired
+}
+
+enum QuizMode {
+  level
+  wrong_retry
+  review
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  role      UserRole @default(tester)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contentProgress  UserContentProgress[]
+  vocabularyProgress UserVocabularyProgress[]
+  quizSessions     QuizSession[]
+  quizAnswers      QuizAnswer[]
+  reviewDecisions  ReviewDecision[]
+  assessmentAttempts AssessmentAttempt[]
+}
+
+model Content {
+  id            String            @id @default(cuid())
+  slug          String            @unique
+  title         String
+  type          ContentType
+  description   String?
+  sourceTitle   String?
+  sourceCreator String?
+  sourceUrl     String?
+  totalWords    Int
+  totalLevels   Int
+  wordsPerLevel Int
+  visibility   ContentVisibility @default(private)
+  coverImageUrl String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  vocabularyItems   VocabularyItem[]
+  contentProgress   UserContentProgress[]
+  vocabularyProgress UserVocabularyProgress[]
+  quizSessions      QuizSession[]
+  quizAnswers       QuizAnswer[]
+  lessons           Lesson[]
+  learningGroups    LearningGroup[]
+  learningItems     LearningItem[]
+  reviewDecisions   ReviewDecision[]
+  revisions         ContentRevision[]
+  lexemes           Lexeme[]
+}
+
+model ContentRevision {
+  id              String                @id @default(cuid())
+  contentId       String
+  version         Int
+  status          ContentRevisionStatus @default(draft)
+  label           String
+  publishedAt     DateTime?
+  retiredAt       DateTime?
+  createdById     String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  content         Content               @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  scenes          Scene[]
+  attempts        AssessmentAttempt[]
+
+  @@unique([contentId, version])
+  @@index([contentId, status])
+}
+
+model Scene {
+  id              String          @id @default(cuid())
+  revisionId      String
+  orderIndex      Int
+  title           String
+  sourceTextEn    String
+  sourceTextKo    String?
+  sourceStart     Int
+  sourceEnd       Int
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  revision        ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  chunks          Chunk[]
+  passages        ScenePassage[]
+
+  @@unique([revisionId, orderIndex])
+}
+
+model Lexeme {
+  id              String          @id @default(cuid())
+  contentId       String
+  lemma           String
+  partOfSpeech    String?
+  meaningKo       String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  content         Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  sceneWords      SceneWord[]
+
+  @@unique([contentId, lemma, meaningKo])
+}
+
+model Chunk {
+  id              String          @id @default(cuid())
+  sceneId         String
+  orderIndex      Int
+  sourceTextEn    String
+  meaningKo       String
+  sourceStart     Int
+  sourceEnd       Int
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  scene           Scene           @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  sceneWords      SceneWord[]
+  passageChunks   ScenePassageChunk[]
+
+  @@unique([sceneId, orderIndex])
+}
+
+model SceneWord {
+  id              String          @id @default(cuid())
+  chunkId         String
+  lexemeId        String
+  contextMeaningKo String
+  sourceStart     Int
+  sourceEnd       Int
+  createdAt       DateTime        @default(now())
+
+  chunk           Chunk           @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+  lexeme          Lexeme          @relation(fields: [lexemeId], references: [id], onDelete: Cascade)
+
+  @@unique([chunkId, lexemeId, sourceStart])
+}
+
+model ScenePassage {
+  id              String          @id @default(cuid())
+  sceneId         String
+  orderIndex      Int
+  sourceTextEn    String
+  supplementalEn  String?
+  supplementalKo  String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  scene           Scene           @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  chunks          ScenePassageChunk[]
+
+  @@unique([sceneId, orderIndex])
+}
+
+model ScenePassageChunk {
+  passageId       String
+  chunkId         String
+  orderIndex      Int
+
+  passage         ScenePassage    @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  chunk           Chunk           @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+
+  @@id([passageId, chunkId])
+  @@unique([passageId, orderIndex])
+}
+
+model AssessmentAttempt {
+  id              String          @id @default(cuid())
+  revisionId      String
+  userId          String
+  mode            LearningMode
+  targetType      String
+  targetId        String
+  isCorrect       Boolean
+  createdAt       DateTime        @default(now())
+
+  revision        ContentRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revisionId, mode])
+}
+
+model Lesson {
+  id          String            @id @default(cuid())
+  contentId   String
+  slug        String
+  title       String
+  sceneName   String?
+  orderIndex  Int
+  sourceType  String?
+  sourceUrl   String?
+  rawScript   String?
+  visibility  ContentVisibility @default(private)
+  topic       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  content     Content           @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  groups      LearningGroup[]
+  items       LearningItem[]
+
+  @@unique([contentId, slug])
+  @@index([contentId, orderIndex])
+}
+
+model LearningGroup {
+  id                   String        @id @default(cuid())
+  contentId            String
+  lessonId             String?
+  mode                 LearningMode
+  groupIndex           Int
+  displayName          String
+  groupType            String
+  itemCount            Int
+  recommendedItemCount Int?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  content              Content       @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  lesson               Lesson?       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  items                LearningItem[]
+
+  @@index([contentId, mode, groupIndex])
+}
+
+model LearningItem {
+  id                         String              @id @default(cuid())
+  contentId                  String
+  lessonId                   String?
+  groupId                    String?
+  mode                       LearningMode
+  level                      Int
+  rank                       Int
+  sourceKey                  String
+  text                       String
+  lemma                      String?
+  itemType                   LearningItemType
+  partOfSpeech               String?
+  ipa                        String?
+  pronunciationKo            String?
+  meaningKo                  String
+  contextMeaningKo           String?
+  nuanceKo                   String?
+  exampleEn                  String?
+  exampleKo                  String?
+  originalLine               String?
+  sceneKo                    String?
+  listeningPointKo           String?
+  difficulty                 Int?
+  importance                 Int?
+  listeningPriority          Int?
+  sceneUnderstandingPriority Int?
+  speakingUsefulness         Int?
+  tags                       String  @default("[]")
+  sourcePage                 Int?
+  sourceLine                 String?
+  sourceSpan                 String?
+  supplementalEn             String?
+  supplementalKo             String?
+  qaStatus                   ReviewStatus        @default(pending)
+  reviewReason               String?
+  reviewedById               String?
+  reviewedAt                 DateTime?
+  reviewVersion              String              @default("intern-quality-v1")
+  isPublished                Boolean            @default(true)
+  createdAt                  DateTime           @default(now())
+  updatedAt                  DateTime           @updatedAt
+
+  content                    Content            @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  lesson                     Lesson?            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  group                      LearningGroup?     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  vocabularyItem             VocabularyItem?
+  outgoingLinks              LearningItemLink[] @relation("LearningItemLinksFrom")
+  incomingLinks              LearningItemLink[] @relation("LearningItemLinksTo")
+
+  @@index([contentId, level, rank])
+  @@index([contentId, mode, level])
+  @@unique([contentId, sourceKey])
+  @@index([contentId, qaStatus])
+}
+
+model LearningItemLink {
+  id           String       @id @default(cuid())
+  sourceItemId String
+  targetItemId String
+  relationType String
+  createdAt    DateTime     @default(now())
+
+  sourceItem   LearningItem @relation("LearningItemLinksFrom", fields: [sourceItemId], references: [id], onDelete: Cascade)
+  targetItem   LearningItem @relation("LearningItemLinksTo", fields: [targetItemId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceItemId, targetItemId, relationType])
+  @@index([targetItemId])
+}
+
+model ReviewDecision {
+  id            String       @id @default(cuid())
+  contentId     String
+  sourceKey     String
+  status        ReviewStatus @default(pending)
+  reason        String?
+  patch         String       @default("{}")
+  reviewerId    String?
+  reviewedAt    DateTime?
+  reviewVersion String       @default("intern-quality-v1")
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  content       Content      @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  reviewer      User?        @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@unique([contentId, sourceKey])
+  @@index([contentId, status])
+}
+
+model VocabularyItem {
+  id             String              @id @default(cuid())
+  contentId      String
+  learningItemId String?             @unique
+  level          Int
+  rank           Int
+  word           String
+  lemma          String?
+  type           VocabularyItemType
+  partOfSpeech   String?
+  ipa            String?
+  pronunciationKo String?
+  meaningKo      String
+  nuanceKo       String?
+  exampleEn      String?
+  exampleKo      String?
+  frequency      Int?
+  difficulty     Int?
+  tags           String  @default("[]")
+  sourcePage     Int?
+  sourceLine     String?
+  isPublished    Boolean            @default(true)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  content        Content             @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  learningItem   LearningItem?       @relation(fields: [learningItemId], references: [id], onDelete: SetNull)
+  choices        VocabularyChoice[]
+  progress       UserVocabularyProgress[]
+  quizAnswers    QuizAnswer[]
+
+  @@index([contentId, level, rank])
+}
+
+model VocabularyChoice {
+  id               String         @id @default(cuid())
+  vocabularyItemId String
+  choiceText       String
+  isCorrect        Boolean
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  vocabularyItem   VocabularyItem  @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+}
+
+model UserContentProgress {
+  id              String   @id @default(cuid())
+  userId          String
+  contentId       String
+  currentLevel    Int      @default(1)
+  unlockedLevel   Int      @default(1)
+  completedLevels String   @default("[]")
+  totalSolvedCount Int     @default(0)
+  totalCorrectCount Int    @default(0)
+  totalWrongCount  Int     @default(0)
+  masteredWords   Int      @default(0)
+  lastStudiedAt   DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content         Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentId])
+}
+
+model UserVocabularyProgress {
+  id             String         @id @default(cuid())
+  userId         String
+  contentId      String
+  vocabularyItemId String
+  level          Int
+  correctCount   Int            @default(0)
+  wrongCount     Int            @default(0)
+  masteryStep    Int            @default(0)
+  status         ProgressStatus @default(new)
+  starred        Boolean        @default(false)
+  lastStudiedAt  DateTime?
+  nextReviewAt   DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content        Content        @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  vocabularyItem VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vocabularyItemId])
+  @@index([userId, contentId, level])
+}
+
+model QuizSession {
+  id           String   @id @default(cuid())
+  userId       String
+  contentId    String
+  studyMode    String?
+  level        Int?
+  mode         QuizMode
+  totalCount   Int
+  correctCount Int      @default(0)
+  wrongCount   Int      @default(0)
+  isCompleted  Boolean  @default(false)
+  startedAt    DateTime @default(now())
+  completedAt  DateTime?
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content      Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  answers      QuizAnswer[]
+
+  @@index([userId, contentId, startedAt])
+}
+
+model QuizAnswer {
+  id               String   @id @default(cuid())
+  quizSessionId    String
+  userId           String
+  contentId        String
+  vocabularyItemId String
+  selectedChoiceId String?
+  isCorrect        Boolean
+  answeredAt       DateTime @default(now())
+
+  quizSession      QuizSession   @relation(fields: [quizSessionId], references: [id], onDelete: Cascade)
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content          Content       @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  vocabularyItem    VocabularyItem @relation(fields: [vocabularyItemId], references: [id], onDelete: Cascade)
+
+  @@index([quizSessionId])
+}

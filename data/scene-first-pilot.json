@@ -1,0 +1,21 @@
+{
+  "revision": { "contentSlug": "intern", "version": 1, "status": "draft", "label": "Scene-first pilot" },
+  "scene": {
+    "title": "Senior Intern Application",
+    "sourceTextEn": "Applicants must be over 65 years of age, have organizational skills, a genuine interest in working and a friendly personality.",
+    "sourceTextKo": "지원자는 65세 이상이어야 하며, 정리 능력과 일할 의지, 친근한 성격이 필요하다.",
+    "chunks": [
+      { "id": "c1", "sourceTextEn": "Applicants must be over 65 years of age", "meaningKo": "지원자는 65세 이상이어야 한다", "sourceStart": 0, "sourceEnd": 41, "wordLemmas": ["applicant", "organizational"] },
+      { "id": "c2", "sourceTextEn": "have organizational skills, a genuine interest in working and a friendly personality", "meaningKo": "정리 능력과 진정성 있는 근무 의지, 친근한 성격을 갖춰야 한다", "sourceStart": 43, "sourceEnd": 125, "wordLemmas": ["genuine", "personality"] }
+    ],
+    "words": [
+      { "lemma": "applicant", "chunkId": "c1", "contextMeaningKo": "지원하는 사람", "sourceStart": 0, "sourceEnd": 10 },
+      { "lemma": "organizational", "chunkId": "c1", "contextMeaningKo": "정리하고 체계화하는", "sourceStart": 48, "sourceEnd": 62 },
+      { "lemma": "genuine", "chunkId": "c2", "contextMeaningKo": "진정성 있는", "sourceStart": 73, "sourceEnd": 80 },
+      { "lemma": "personality", "chunkId": "c2", "contextMeaningKo": "성격", "sourceStart": 115, "sourceEnd": 126 }
+    ],
+    "passages": [
+      { "chunkIds": ["c1", "c2"], "sourceTextEn": "Applicants must be over 65 years of age, have organizational skills, a genuine interest in working and a friendly personality." }
+    ]
+  }
+}

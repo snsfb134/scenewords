@@ -1,0 +1,50 @@
+{
+  "name": "scenewords",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint . --ext .ts,.tsx",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "node scripts/setup-local-db.mjs",
+    "db:seed": "node scripts/seed-local.mjs",
+    "db:setup": "node scripts/setup-local-db.mjs",
+    "data:normalize": "node --import tsx scripts/normalize-learning-data.ts",
+    "data:normalize:all": "node --import tsx scripts/normalize-learning-data.ts data/intern-extraction-draft.json data/intern-extraction-normalized.json && node --import tsx scripts/normalize-learning-data.ts data/kelly-sample-draft.json data/kelly-sample-normalized.json",
+    "data:import": "node --import tsx scripts/import-learning-data.ts",
+    "data:validate": "node --import tsx scripts/validate-learning-data.ts",
+    "test:scene-first": "node --import tsx --test tests/scene-first-quality.test.ts",
+    "scene-first:validate": "node --import tsx scripts/validate-scene-first.ts && yarn test:scene-first",
+    "qa:flow": "node --import tsx scripts/qa-flow.ts",
+    "qa:browser": "node --import tsx scripts/qa-browser.ts",
+    "test:quiz:unit": "node --import tsx --test tests/quiz-feedback.test.ts tests/quiz-quality.test.ts",
+    "test:quiz": "playwright test tests/quiz-scenarios.spec.ts",
+    "test:quiz:all": "yarn test:quiz:unit && yarn test:quiz"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.10.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.522.0",
+    "next": "^15.3.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@tailwindcss/postcss": "^4.0.6",
+    "@types/node": "^24.0.10",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "autoprefixer": "^10.4.21",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.5.19",
+    "postcss": "^8.5.6",
+    "prisma": "^6.10.1",
+    "tailwindcss": "^4.0.6",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}
