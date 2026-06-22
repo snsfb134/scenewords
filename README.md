@@ -1,8 +1,8 @@
 # SceneWords
 
-SceneWords is a content-based English learning product built around a simple idea: learners remember vocabulary better when they meet it before, during, and after a real scene.
+SceneWords is a content-based English learning product built around a simple idea: learners retain vocabulary better when they encounter it before, during, and after a real scene.
 
-Instead of studying isolated word lists, the product turns words from films, vlogs, and spoken content into a structured learning flow. The long-term direction is a personalized pipeline where AI helps analyze a user's chosen content, extract useful vocabulary, organize it into study data, and turn it into a repeatable memorization experience. The current implementation focuses on the learning experience itself, with local content data, level-based progression, and scene-linked review flows already working in the app.
+Instead of relying on isolated flashcards, the product turns words from films, vlogs, and spoken content into a structured study flow. The current version focuses on the learning experience itself, with local content data, level-based progression, scene-linked review, and learner progress tracking already working in the app.
 
 ## The Problem
 
@@ -27,7 +27,7 @@ The current app includes:
 - learner dashboard, review queue, wordbook, settings, and progress tracking
 - lightweight admin pages for reviewing and managing learning data
 
-At the moment, the repository is best understood as a working portfolio project with the core product flow in place. The content library, onboarding, and some product polish are still in progress.
+This repository is positioned as a working portfolio project with the core study loop implemented. The content library, onboarding, and some product polish are still in progress.
 
 ## Product Direction
 
@@ -40,7 +40,7 @@ That means a future workflow where a learner can bring in content they actually 
 - structure that material into study-ready data
 - generate repeatable review flows for memorization
 
-This AI-assisted personalization layer is planned, but not yet shipped in the current version of the project.
+This personalization layer is planned, including experiments with local AI workflows and Gemini-based support, but it is not yet shipped in the current version of the project.
 
 ## Tech Stack
 
@@ -91,7 +91,7 @@ scripts/     local data and QA utilities
 
 ## Roadmap
 
-- improve the English-first repository presentation while keeping the product itself Korean-user focused
+- keep the repository English-first for hiring and portfolio review while preserving a Korean-first learner UI
 - expand content coverage beyond the current sample sets
 - refine learner onboarding and progression feedback
 - improve content operations and review tooling

@@ -17,12 +17,12 @@
     "data:import": "node --import tsx scripts/import-learning-data.ts",
     "data:validate": "node --import tsx scripts/validate-learning-data.ts",
     "test:scene-first": "node --import tsx --test tests/scene-first-quality.test.ts",
-    "scene-first:validate": "node --import tsx scripts/validate-scene-first.ts && yarn test:scene-first",
+    "scene-first:validate": "node --import tsx scripts/validate-scene-first.ts && npm run test:scene-first",
     "qa:flow": "node --import tsx scripts/qa-flow.ts",
     "qa:browser": "node --import tsx scripts/qa-browser.ts",
     "test:quiz:unit": "node --import tsx --test tests/quiz-feedback.test.ts tests/quiz-quality.test.ts",
     "test:quiz": "playwright test tests/quiz-scenarios.spec.ts",
-    "test:quiz:all": "yarn test:quiz:unit && yarn test:quiz"
+    "test:quiz:all": "npm run test:quiz:unit && npm run test:quiz"
   },
   "dependencies": {
     "@prisma/client": "^6.10.1",
